@@ -48,6 +48,7 @@ class Settings:
         "Working Student", "Working Student Data", "Working Student AI", "Working Student Software",
         "Student Assistant Python", "Werkstudent"])
     web_pages: int = 2             # pages of 10 results per web query
+    ai_review_ok: bool = False     # set once the user agreed that a review sends CV content to Anthropic
     schedule_every_days: int = 2
     schedule_time: str = "09:00"
 

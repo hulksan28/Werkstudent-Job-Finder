@@ -1,3 +1,5 @@
 # Runtime: Python standard library only (tkinter, sqlite3, urllib).
+# Optional, only for the one-click "AI review" button:
+anthropic>=2.25
 # Build the .exe:
 pyinstaller>=6

@@ -184,6 +184,7 @@ class App(tk.Tk):
         acts.pack(fill="x")
         for text, cmd in (("Resume PDF", self.open_resume), ("Cover letter PDF", self.open_letter),
                           ("Open folder", self.open_folder), ("Job page", self.open_job),
+                          ("AI review", self.ai_review),
                           ("Copy AI review request", self.copy_review), ("Re-tailor", self.retailor)):
             ttk.Button(acts, text=text, command=cmd).pack(side="left", padx=(0, 6))
         self.show_all = tk.BooleanVar(value=False)
@@ -284,6 +285,70 @@ class App(tk.Tk):
         if r:
             open_path(r["docs_dir"] or str(self.paths.applications))
 
+    def ai_review(self):
+        """One click: show the saved opinion if the documents have not changed since, otherwise ask Claude for one."""
+        r = self.selected_row()
+        if not r or self.busy:
+            return
+        if not r["docs_dir"] or not r["match_json"]:
+            messagebox.showinfo(APP_NAME, "There are no documents for this job yet.")
+            return
+        saved = review.saved_review(r["docs_dir"])
+        if saved and saved[1]:
+            self.show_review(dict(r), saved[0])
+        else:
+            self.start_review(dict(r))
+
+    def start_review(self, row: dict):
+        if self.busy:
+            return
+        if not self.settings.ai_review_ok:
+            if not messagebox.askyesno(
+                    APP_NAME, "The AI review sends this job posting, your profile, your resume and your cover letter to "
+                              "Anthropic (Claude), using your own Anthropic account. Your name is included; email, "
+                              "phone, LinkedIn and GitHub are removed. Each review costs a small amount.\n\n"
+                              "It only happens when you click the button. Continue, and don't ask again?"):
+                return
+            self.settings.ai_review_ok = True
+            self.settings.save(self.paths.settings)
+        self._start(lambda: self._review_worker(row))
+
+    def _review_worker(self, row: dict):
+        log = self._logger()
+        try:
+            log(f"AI review: {row['company']} - {row['title']} (this can take a minute) ...")
+            text = review.run_review(row["docs_dir"], load_profile(self.paths), row, json.loads(row["match_json"]),
+                                     self.settings.job_type)
+            log("AI review finished.")
+            self.q.put(("review", (row, text)))
+        except review.ReviewError as e:
+            log("AI review not possible: " + str(e).splitlines()[0])
+            self.q.put(("error", str(e)))
+        except Exception as e:  # noqa: BLE001
+            log(f"ERROR: {type(e).__name__}: {e}")
+            self.q.put(("error", f"The AI review failed: {type(e).__name__}"))
+        finally:
+            self.q.put(("done", None))
+
+    def show_review(self, row: dict, text: str):
+        win = tk.Toplevel(self)
+        win.title(f"AI review: {row['company']} - {row['title']}")
+        win.geometry("820x620")
+        bar = ttk.Frame(win, padding=8)
+        bar.pack(side="bottom", fill="x")
+        ttk.Label(bar, text="An opinion, not a fact check. You decide what to change.").pack(side="left")
+        ttk.Button(bar, text="Close", command=win.destroy).pack(side="right")
+        ttk.Button(bar, text="Review again", command=lambda: (win.destroy(), self.start_review(row))).pack(side="right", padx=6)
+        ttk.Button(bar, text="Open folder", command=lambda: open_path(row["docs_dir"])).pack(side="right")
+        box = tk.Text(win, wrap="word", padx=12, pady=10, font=("Segoe UI", 10))
+        scroll = ttk.Scrollbar(win, command=box.yview)
+        box.config(yscrollcommand=scroll.set)
+        scroll.pack(side="right", fill="y")
+        box.pack(fill="both", expand=True)
+        box.insert("1.0", text.replace("**", ""))
+        box.config(state="disabled")
+        return win
+
     def copy_review(self):
         """Puts a ready-made review request on the clipboard; the user decides which AI (if any) to paste it into."""
         r = self.selected_row()
@@ -302,7 +367,7 @@ class App(tk.Tk):
         messagebox.showinfo(APP_NAME, "The review request is on your clipboard: paste it into an AI assistant you trust "
                                       "(Claude, ChatGPT, a local model).\n\nIt contains your CV content and the job "
                                       "posting, so it goes to whoever you paste it to. Email, phone, LinkedIn and GitHub "
-                                      "were removed. The app itself sends nothing.\n\nThe same text is saved as "
+                                      "were removed. Copying sends nothing.\n\nThe same text is saved as "
                                       f"{review.REQUEST_NAME} in the job folder. Hand edits to your .tex files are included.")
 
     def open_job(self):
@@ -389,6 +454,10 @@ class App(tk.Tk):
                     self.run_btn.config(state="normal")
                     self.reload()
                     self.show_detail()
+                elif kind == "review":
+                    self.show_review(*payload)
+                elif kind == "error":
+                    messagebox.showinfo(APP_NAME, payload)
                 elif kind == "sched":
                     self.sched_lbl.config(text=payload)
         except queue.Empty:
