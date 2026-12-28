@@ -208,6 +208,54 @@ class JobTypes(unittest.TestCase):
         self.assertTrue(urls and all("angebotsart=34" in u for u in urls))
 
 
+class ReviewRequest(unittest.TestCase):
+    def setUp(self):
+        self.match = score_job(DATA_JOB, VOCAB).to_dict()
+        self.job = dict(DATA_JOB, description=DATA_JOB["description"])
+        self.resume = tailor.build_resume(PROFILE, self.match)
+        self.letter = tailor.build_letter(PROFILE, self.job, self.match)
+
+    def test_request_contains_everything_a_reviewer_needs(self):
+        from app import review
+        text = review.build_request(PROFILE, self.job, self.match, self.resume, self.letter)
+        for needle in ("Acme", "Wir suchen eine Studentin", "Unsupported claims",
+                       "only source of truth", "Alex Example", "\\begin{document}", "Verdict"):
+            self.assertIn(needle, text)
+        self.assertNotIn("\\documentclass", text)          # preamble dropped
+
+    def test_contact_details_are_removed_everywhere(self):
+        from app import review
+        text = review.build_request(PROFILE, self.job, self.match, self.resume, self.letter)
+        p = PROFILE["personal"]
+        for secret in (p["email"], p["phone"], p["phone"].replace(" ", ""), p["linkedin"], p["github"]):
+            self.assertNotIn(secret, text)
+        self.assertIn("[email removed]", text)
+
+    def test_long_postings_are_shortened(self):
+        from app import review
+        job = dict(self.job, description="x " * 20000)
+        text = review.build_request(PROFILE, job, self.match, self.resume, self.letter)
+        self.assertIn("posting shortened", text)
+        self.assertLess(len(text), 80000)
+
+    def test_request_is_built_from_the_current_files(self):
+        from app import review
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "Resume_X.tex").write_text(self.resume, encoding="utf-8")
+            (Path(d) / "CoverLetter_X.tex").write_text(self.letter.replace("Dear Hiring Team", "Dear Dr. Example"), encoding="utf-8")
+            text = review.request_for_folder(d, PROFILE, self.job, self.match)
+            self.assertIn("Dear Dr. Example", text)                 # hand edit is visible to the reviewer
+            self.assertIsNone(review.request_for_folder(Path(d) / "missing", PROFILE, self.job, self.match))
+
+    def test_documents_come_with_a_review_request_file(self):
+        if not find_pdflatex():
+            self.skipTest("no LaTeX installed")
+        from app import review
+        with tempfile.TemporaryDirectory() as d:
+            out = tailor.write_documents(Path(d), PROFILE, self.job, self.match, log=lambda m: None)
+            self.assertTrue((Path(out["dir"]) / review.REQUEST_NAME).exists())
+
+
 class Scheduler(unittest.TestCase):
     def test_script_has_two_day_interval_and_catch_up(self):
         s = scheduler.build_install_script(2, "09:30", Path("C:/data"))

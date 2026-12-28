@@ -75,6 +75,22 @@ Command line:
 
 Build a standalone `.exe`: `python -m pip install pyinstaller`, then `.\build.ps1` → `dist\WerkstudentFinder\`.
 
+## Optional AI review (bring your own AI)
+
+The app itself uses **no AI** and sends nothing anywhere except the job search. Rule-based tailoring cannot judge
+things like a wrong greeting, a pointless gap paragraph or a claim that stretches your profile, so every document set
+comes with `Review_Request.md`: a ready-made request containing the posting, the automatic match result, your profile
+as the only source of truth, the generated resume and letter, and a checklist (unsupported claims, fit, addressee,
+language, availability, missing attachments, tone). In the app, select a job and click **Copy AI review request**
+(it is rebuilt from the `.tex` files currently on disk, so your hand edits are included), then paste it into
+Claude, ChatGPT, a local model or any assistant you like. You get a verdict, the problems with exact quotes, and what
+to fix. The reviewer is asked for an opinion only; **you** make the edits.
+
+Privacy: the request contains your CV content and the job text and goes to whoever you paste it into. Email, phone,
+LinkedIn and GitHub are removed automatically; your name stays so the greeting can be checked. Use a local model if
+you do not want your profile to leave your computer. An AI reviewer can also be wrong, so treat its opinion as a
+second pair of eyes, not as an authority.
+
 ## Your data
 
 Everything lives in one visible folder (default `Documents\WerkstudentFinder`):
@@ -99,6 +115,7 @@ app/jobtypes.py   job-type presets (queries, filters, role model, wording)
 app/matching.py   scoring, German-requirement detection
 app/sources.py    job sources (Arbeitsagentur; optional LinkedIn), language detection
 app/tailor.py     resume + cover letter generation from profile.json
+app/review.py     builds the optional AI review request (no AI is called)
 app/latex.py      finds pdflatex and compiles
 app/pipeline.py   fetch → score → tailor, with a run lock
 app/scheduler.py  Windows Task Scheduler integration

@@ -10,7 +10,7 @@ import webbrowser
 from pathlib import Path
 from tkinter import messagebox, ttk
 
-from . import __version__, jobtypes, scheduler
+from . import __version__, jobtypes, review, scheduler
 from .config import APP_NAME, Paths, Settings
 from .db import DB, STATUS_LABEL, STATUSES
 from .latex import find_pdflatex
@@ -184,7 +184,7 @@ class App(tk.Tk):
         acts.pack(fill="x")
         for text, cmd in (("Resume PDF", self.open_resume), ("Cover letter PDF", self.open_letter),
                           ("Open folder", self.open_folder), ("Job page", self.open_job),
-                          ("Re-tailor", self.retailor)):
+                          ("Copy AI review request", self.copy_review), ("Re-tailor", self.retailor)):
             ttk.Button(acts, text=text, command=cmd).pack(side="left", padx=(0, 6))
         self.show_all = tk.BooleanVar(value=False)
         ttk.Checkbutton(acts, text="Show expired postings", variable=self.show_all, command=self.reload).pack(side="right")
@@ -283,6 +283,27 @@ class App(tk.Tk):
         r = self.selected_row()
         if r:
             open_path(r["docs_dir"] or str(self.paths.applications))
+
+    def copy_review(self):
+        """Puts a ready-made review request on the clipboard; the user decides which AI (if any) to paste it into."""
+        r = self.selected_row()
+        if not r:
+            return
+        if not r["docs_dir"] or not r["match_json"]:
+            messagebox.showinfo(APP_NAME, "There are no documents for this job yet.")
+            return
+        text = review.request_for_folder(r["docs_dir"], load_profile(self.paths), dict(r), json.loads(r["match_json"]),
+                                         self.settings.job_type)
+        if not text:
+            messagebox.showinfo(APP_NAME, "The .tex files for this job were not found.")
+            return
+        self.clipboard_clear()
+        self.clipboard_append(text)
+        messagebox.showinfo(APP_NAME, "The review request is on your clipboard: paste it into an AI assistant you trust "
+                                      "(Claude, ChatGPT, a local model).\n\nIt contains your CV content and the job "
+                                      "posting, so it goes to whoever you paste it to. Email, phone, LinkedIn and GitHub "
+                                      "were removed. The app itself sends nothing.\n\nThe same text is saved as "
+                                      f"{review.REQUEST_NAME} in the job folder. Hand edits to your .tex files are included.")
 
     def open_job(self):
         r = self.selected_row()

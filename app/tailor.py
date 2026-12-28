@@ -14,7 +14,7 @@ import unicodedata
 from datetime import date
 from pathlib import Path
 
-from . import jobtypes
+from . import jobtypes, review
 from .config import resource_dir
 from .latex import compile_tex
 
@@ -287,6 +287,9 @@ def write_documents(applications: Path, profile: dict, job: dict, match: dict, e
         msgs.append(f"letter: {msg}")
     for m in msgs:
         log(f"    {m}")
+    packet = review.build_request(profile, job, match, resume_tex.read_text(encoding="utf-8"),
+                                  letter_tex.read_text(encoding="utf-8"), job_type)
+    (folder / review.REQUEST_NAME).write_text(packet, encoding="utf-8")
     return {"dir": str(folder),
             "resume": str(resume_tex.with_suffix(".pdf")) if resume_tex.with_suffix(".pdf").exists() else "",
             "letter": str(letter_tex.with_suffix(".pdf")) if letter_tex.with_suffix(".pdf").exists() else "",
