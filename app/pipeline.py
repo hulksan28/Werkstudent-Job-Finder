@@ -89,9 +89,15 @@ def run_once(paths: Paths, log: Log, trigger: str = "manual", fetch=None) -> dic
             # descriptions are needed for scoring; fetch only those we do not have yet
             todo = [j for j in jobs if not (db.get(j["id"])["description"])]
             log(f"Loading {len(todo)} job descriptions ...")
+            skip_sources: set[str] = set()
             for i, j in enumerate(todo, 1):
+                if j["source"] in skip_sources:
+                    continue
                 try:
                     db.set_description(j["id"], sources.fetch_description(j))
+                except sources.RateLimited as e:
+                    log(f"  {e}; remaining {j['source']} descriptions will load on the next run.")
+                    skip_sources.add(j["source"])
                 except sources.SourceError as e:
                     log(f"  description failed for {j['title'][:40]}: {e}")
                 time.sleep(0.25)

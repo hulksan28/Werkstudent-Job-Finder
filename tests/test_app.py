@@ -195,7 +195,46 @@ class Pipeline(unittest.TestCase):
                     pipeline.run_once(paths, lambda m: None, fetch=lambda s, log: [])
 
 
+LI_PAGE = """<ul><li><div class="base-card" data-entity-urn="urn:li:jobPosting:111"><h3 class="base-search-card__title">
+  Working Student AI &amp; Data (m/f/d)</h3><h4 class="base-search-card__subtitle"><a class="x" href="#">
+  Acme GmbH</a></h4><span class="job-search-card__location">Bielefeld, North Rhine-Westphalia, Germany</span>
+  <time datetime="2026-12-20">x</time></div></li>
+<li><div data-entity-urn="urn:li:jobPosting:222"><h3 class="base-search-card__title">Senior Engineer</h3>
+  <h4 class="base-search-card__subtitle"><a href="#">Other AG</a></h4>
+  <span class="job-search-card__location">Kassel, Hesse, Germany</span><time datetime="2026-12-21">x</time></div></li></ul>"""
+
+
 class Sources(unittest.TestCase):
+    def test_linkedin_is_off_by_default(self):
+        from app.config import Settings
+        self.assertFalse(Settings().use_linkedin)
+
+    def test_linkedin_cards_are_parsed(self):
+        jobs = sources.parse_linkedin_cards(LI_PAGE)
+        self.assertEqual([j["id"] for j in jobs], ["li:111", "li:222"])
+        j = jobs[0]
+        self.assertEqual((j["company"], j["title"], j["source"]), ("Acme GmbH", "Working Student AI & Data (m/f/d)", "linkedin"))
+        self.assertEqual(j["distance_km"], 40)          # Bielefeld, from the town table
+        self.assertEqual(j["location"], "Bielefeld, North Rhine-Westphalia")
+
+    def test_same_posting_from_two_sources_is_kept_once(self):
+        ba = {"id": "ba:1", "source": "arbeitsagentur", "ref": "1", "title": "Werkstudent Data Science (m/w/d)",
+              "company": "SMA Solar Technology AG"}
+        li = {"id": "li:9", "source": "linkedin", "ref": "9", "title": "Werkstudent Data Science (m/w/d)",
+              "company": "SMA Solar Technology AG"}
+        other = dict(li, id="li:10", title="Werkstudent Marketing (m/w/d)")
+        with mock.patch.object(sources, "search_arbeitsagentur", return_value=[ba]), \
+             mock.patch.object(sources, "search_linkedin", return_value=[li, other]):
+            out = sources.fetch_jobs(Settings(use_linkedin=True), lambda m: None)
+        self.assertEqual([j["id"] for j in out], ["ba:1", "li:10"])
+
+    def test_linkedin_failure_does_not_lose_arbeitsagentur_jobs(self):
+        ba = {"id": "ba:1", "source": "arbeitsagentur", "ref": "1", "title": "Werkstudent X", "company": "A"}
+        with mock.patch.object(sources, "search_arbeitsagentur", return_value=[ba]), \
+             mock.patch.object(sources, "search_linkedin", side_effect=sources.SourceError("down")):
+            out = sources.fetch_jobs(Settings(use_linkedin=True), lambda m: None)
+        self.assertEqual(len(out), 1)
+
     def test_language_detection(self):
         en = "We are looking for a working student to join our team. You will work with Python and your experience " \
              "with data is a plus. We offer a flexible schedule and the ability to work with a great team of experts."

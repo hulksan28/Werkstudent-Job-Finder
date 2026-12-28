@@ -38,6 +38,13 @@ class Settings:
     top_n: int = 5                 # how many best jobs get tailored documents per run
     min_match: int = 40            # never tailor below this match percentage
     title_filter: str = r"werkstud|working[\s-]?student|student(?:isch|\*?in|\s+(?:assistant|worker|job))|hilfskraft"
+    # Optional second source: public LinkedIn job listings. OFF by default: LinkedIn's terms forbid automated access
+    # (see README). Turn it on in Settings only if you accept that risk. Finds many more English-language postings.
+    use_linkedin: bool = False
+    web_queries: list[str] = field(default_factory=lambda: [
+        "Working Student", "Working Student Data", "Working Student AI", "Working Student Software",
+        "Student Assistant Python", "Werkstudent"])
+    web_pages: int = 2             # pages of 10 results per web query
     schedule_every_days: int = 2
     schedule_time: str = "09:00"
 

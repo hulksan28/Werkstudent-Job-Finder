@@ -3,7 +3,7 @@
 A small Windows desktop app (Python + Tkinter, standard library only) for people looking for a **Werkstudent**
 (working-student) job in Germany. It:
 
-1. fetches current postings near a city from the Bundesagentur für Arbeit job search,
+1. fetches current postings near a city from the Bundesagentur für Arbeit job search (and, if you opt in, public LinkedIn listings),
 2. scores each posting against **your own profile** (skills, title, role type, distance, German-language requirement),
 3. writes a tailored **one-page resume and cover letter** (LaTeX → PDF) for the best matches and keeps them ready,
 4. lets you browse everything in a window, open the documents, and track each application through to the answer,
@@ -23,6 +23,13 @@ It never submits an application. You always apply yourself, on the employer's pa
   documented by the community project [bundesAPI/jobsuche-api](https://github.com/bundesAPI/jobsuche-api) with its
   published key. It can change or stop working without notice. This project is not affiliated with or endorsed by
   the Bundesagentur für Arbeit. Please keep the request rate low (the defaults do).
+- **LinkedIn is optional, OFF by default, and against LinkedIn's terms.** With *Settings → Also search LinkedIn* the app
+  also reads LinkedIn's public "guest" job pages (no sign-in), which finds many more English-language postings.
+  LinkedIn's terms of service forbid automated access, even to public pages, so **using it is your own decision and
+  risk** (for example, LinkedIn may block your IP address). The app never logs in and never touches your account,
+  identifies itself honestly, waits several seconds between requests, and stops for the run when LinkedIn answers
+  "too many requests"; only about 20 descriptions are scored per run, the rest on later runs. If you publish a fork or
+  run this on behalf of others, consider removing `search_linkedin` from `app/sources.py`.
 - **PDFs need LaTeX** (`pdflatex`, e.g. MiKTeX). Without it you get `.tex` files you can compile elsewhere (Overleaf).
 - Windows only for the scheduler and the "open file" buttons. The core (matching, tailoring) is plain Python.
 
@@ -72,7 +79,7 @@ its text, with an "English-language postings only" filter.
 
 ```
 app/matching.py   scoring, German-requirement detection
-app/sources.py    job source (Arbeitsagentur), language detection
+app/sources.py    job sources (Arbeitsagentur; optional LinkedIn), language detection
 app/tailor.py     resume + cover letter generation from profile.json
 app/latex.py      finds pdflatex and compiles
 app/pipeline.py   fetch → score → tailor, with a run lock
@@ -84,7 +91,7 @@ tests/            unit tests (a fake job source; no network needed)
 
 ## Contributing
 
-Issues and pull requests are welcome. Ideas: more job sources that permit automated access (check their terms first),
+Issues and pull requests are welcome. Ideas: more job sources that explicitly permit automated access (check their terms first),
 a German-language letter template, macOS/Linux scheduling. Please keep the rule that generated text may only contain
 what the user wrote in their profile.
 

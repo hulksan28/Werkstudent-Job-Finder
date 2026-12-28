@@ -53,6 +53,15 @@ class SettingsDialog(tk.Toplevel):
         self.queries = tk.Text(f, width=34, height=8)
         self.queries.grid(row=len(rows), column=1, padx=8, pady=(8, 2))
         self.queries.insert("1.0", "\n".join(s.queries))
+        r = len(rows) + 1
+        self.use_li = tk.BooleanVar(value=s.use_linkedin)
+        ttk.Checkbutton(f, text="Also search LinkedIn (public pages; against LinkedIn terms, see README)", variable=self.use_li).grid(
+            row=r, column=0, columnspan=2, sticky="w", pady=(8, 2))
+        ttk.Label(f, text="LinkedIn queries (one per line)").grid(row=r + 1, column=0, sticky="nw", pady=2)
+        self.web_queries = tk.Text(f, width=34, height=6)
+        self.web_queries.grid(row=r + 1, column=1, padx=8, pady=2)
+        self.web_queries.insert("1.0", "\n".join(s.web_queries))
+        rows = rows + [None, None]
         btns = ttk.Frame(f)
         btns.grid(row=len(rows) + 1, column=0, columnspan=2, pady=(10, 0), sticky="e")
         ttk.Button(btns, text="Save", command=self.save).pack(side="left", padx=4)
@@ -72,6 +81,8 @@ class SettingsDialog(tk.Toplevel):
             assert 0 <= int(hh) < 24 and 0 <= int(mm) < 60
             s.schedule_time = f"{int(hh):02d}:{int(mm):02d}"
             s.queries = [q.strip() for q in self.queries.get("1.0", "end").splitlines() if q.strip()]
+            s.use_linkedin = bool(self.use_li.get())
+            s.web_queries = [q.strip() for q in self.web_queries.get("1.0", "end").splitlines() if q.strip()]
         except (ValueError, AssertionError):
             messagebox.showerror(APP_NAME, "Please check the numbers and the time format (HH:MM).", parent=self)
             return
