@@ -210,7 +210,7 @@ class Sources(unittest.TestCase):
         self.assertFalse(Settings().use_linkedin)
 
     def test_linkedin_cards_are_parsed(self):
-        jobs = sources.parse_linkedin_cards(LI_PAGE)
+        jobs = sources.parse_linkedin_cards(LI_PAGE, "Paderborn")
         self.assertEqual([j["id"] for j in jobs], ["li:111", "li:222"])
         j = jobs[0]
         self.assertEqual((j["company"], j["title"], j["source"]), ("Acme GmbH", "Working Student AI & Data (m/f/d)", "linkedin"))

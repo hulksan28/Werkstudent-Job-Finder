@@ -124,7 +124,8 @@ LI_JOB_PAGE = "https://www.linkedin.com/jobs/view/"
 LI_DELAY = 3.5      # seconds between requests: be a polite visitor, not a crawler
 LI_COOLDOWN = 45    # seconds to wait once after 'too many requests' before giving up for this run
 
-# Rough road distance from Paderborn in km for towns that show up in OWL / North Hesse; unknown towns stay unknown.
+# Rough road distance from Paderborn in km for towns in OWL / North Hesse. Only used when your city is Paderborn;
+# for any other city LinkedIn distances stay unknown (distance then counts neutrally in the score).
 _KM_FROM_PADERBORN = {
     "paderborn": 0, "delbruck": 12, "salzkotten": 12, "bad lippspringe": 8, "lichtenau": 20, "borchen": 8,
     "bueren": 28, "buren": 28, "bad wunnenberg": 25, "hovelhof": 15, "schloss holte-stukenbrock": 18,
@@ -172,8 +173,9 @@ _LI_LOC = re.compile(r"job-search-card__location[^>]*>\s*([^<]+)")
 _LI_DATE = re.compile(r'datetime="([^"]+)"')
 
 
-def parse_linkedin_cards(page: str) -> list[dict]:
+def parse_linkedin_cards(page: str, city: str = "") -> list[dict]:
     jobs = []
+    home = city.strip().lower() == "paderborn"  # the distance table below only knows the area around Paderborn
     for card in page.split("<li>")[1:]:
         jid, title = _LI_ID.search(card), _LI_TITLE.search(card)
         if not (jid and title):
@@ -184,7 +186,7 @@ def parse_linkedin_cards(page: str) -> list[dict]:
                      "title": html.unescape(title.group(1).strip()),
                      "company": html.unescape(company.group(1).strip()) if company else "Unknown employer",
                      "location": location.replace(", Germany", ""),
-                     "distance_km": _KM_FROM_PADERBORN.get(_norm_place(location)),
+                     "distance_km": _KM_FROM_PADERBORN.get(_norm_place(location)) if home else None,
                      "posted": date.group(1) if date else "",
                      "url": f"{LI_JOB_PAGE}{jid.group(1)}", "description": ""})
     return jobs
@@ -207,7 +209,7 @@ def search_linkedin(settings, log: Log) -> list[dict]:
             params = {"keywords": q, "location": f"{settings.city}, Germany", "distance": settings.radius_km,
                       "f_TPR": f"r{settings.max_age_days * 86400}", "start": page * 10}
             try:
-                cards = parse_linkedin_cards(_li_get(f"{LI_SEARCH}?{urllib.parse.urlencode(params)}"))
+                cards = parse_linkedin_cards(_li_get(f"{LI_SEARCH}?{urllib.parse.urlencode(params)}"), settings.city)
             except RateLimited as e:
                 log(f"  LinkedIn: {e}; stopping this source for today (it will be retried next run).")
                 return list(found.values())
