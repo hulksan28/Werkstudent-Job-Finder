@@ -1,6 +1,6 @@
 # Werkstudent Finder
 
-A small Windows desktop app (Python + Tkinter, standard library only; one optional package for AI reviews) for finding jobs in Germany. It started as a
+A small Windows desktop app (Python + Tkinter, standard library only) for finding jobs in Germany. It started as a
 **Werkstudent** (working-student) finder and still defaults to that, but you choose what you are looking for in
 *Settings → What are you looking for?*: working student, internship, full-time job or any kind of job. It:
 
@@ -97,39 +97,21 @@ submit an application by itself. Still read every document before you send it. Y
 Claude Code may ask for permission to use it. Claude reads your profile, documents and the postings, so that content is
 processed by Anthropic under the terms of your Claude plan.
 
-## Optional AI review inside the app
+## Review with another AI
 
-Matching and tailoring use **no AI**. Rules cannot judge a wrong greeting, a pointless gap paragraph or a claim that
-stretches your profile, so you can ask an AI for a second opinion on any job's documents. It checks for unsupported
-claims, fit, addressee, language, availability, missing attachments and tone, and answers with a verdict and the
-problems, quoting the exact words. It never edits anything: **you** make the changes. It can be wrong, too.
-
-**One click: "AI review".** Sends the documents to Claude and shows the opinion in a window, also saved as
-`AI_Review.md` in the job folder. Clicking again shows the saved opinion; after you edit a `.tex` file it asks anew.
-Set it up once:
-
-```powershell
-python -m pip install anthropic
-ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
-```
-
-This needs a Claude Console account, which is billed per use and is separate from a claude.ai plan. The app never
-asks for, stores or shows your key. The model is `MODEL` in `app/review.py` (Claude Opus 5.6, which requires 30-day
-data retention at Anthropic). If you build the `.exe`, install the package before building so that it is included.
-
-**Any other AI: "Copy AI review request".** Puts the same request on your clipboard (also saved as
-`Review_Request.md`) for ChatGPT, a local model or anything else. No account or package needed.
-
-**Privacy.** A review contains your profile, resume, cover letter and the job posting. Email, phone, LinkedIn and
-GitHub are removed; your name stays so the greeting can be checked. The app asks for your consent before the first
-one-click review, and only your click starts one: the scheduler and normal refreshes never do.
+Not using Claude Code? Select a job in the window and click **Copy AI review request**, then paste it into ChatGPT, a
+local model or any assistant you like (it is also saved as `Review_Request.md` in the job folder). It contains the
+posting, your profile, the resume, the letter and a checklist, and asks for a verdict and the problems with exact quotes.
+Your hand edits are included. The app itself calls no AI and sends nothing: the text goes only to whoever you paste it to.
+Email, phone, LinkedIn and GitHub are removed; your name stays so the greeting can be checked. An AI can be wrong, so
+treat its opinion as a second pair of eyes.
 
 ## Your data
 
 Everything lives in one visible folder (default `Documents\WerkstudentFinder`):
 `profile.json`, `settings.json`, `jobs.db` (SQLite), `logs\`, and `Applications\<date>_<company>_<role>\` with the
-resume and letter (`.pdf` + `.tex`), `job.txt` and `match.json`. **Nothing is sent anywhere except the job search
-requests, and an AI review if you click that button.** Do not commit this folder; the included `.gitignore` excludes it.
+resume and letter (`.pdf` + `.tex`), `job.txt` and `match.json`. **The app sends nothing anywhere except the job search
+requests.** Do not commit this folder; the included `.gitignore` excludes it.
 
 If you edit a generated letter by hand, put an empty file named `.keep` in that job's folder: automatic runs will then
 never overwrite it.
@@ -148,7 +130,7 @@ app/jobtypes.py   job-type presets (queries, filters, role model, wording)
 app/matching.py   scoring, German-requirement detection
 app/sources.py    job sources (Arbeitsagentur; optional LinkedIn), language detection
 app/tailor.py     resume + cover letter generation from profile.json
-app/review.py     optional AI review (one click with Claude, or copy the request)
+app/review.py     builds the review request you can paste into any AI
 app/latex.py      finds pdflatex and compiles
 app/pipeline.py   fetch → score → tailor, with a run lock
 app/scheduler.py  Windows Task Scheduler integration

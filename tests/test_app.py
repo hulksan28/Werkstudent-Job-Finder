@@ -247,42 +247,6 @@ class ReviewRequest(unittest.TestCase):
             self.assertIn("Dear Dr. Example", text)                 # hand edit is visible to the reviewer
             self.assertIsNone(review.request_for_folder(Path(d) / "missing", PROFILE, self.job, self.match))
 
-    def _folder(self, d):
-        (Path(d) / "Resume_X.tex").write_text(self.resume, encoding="utf-8")
-        (Path(d) / "CoverLetter_X.tex").write_text(self.letter, encoding="utf-8")
-        return Path(d)
-
-    def test_one_click_review_is_saved_and_goes_stale_after_an_edit(self):
-        import os
-        from app import review
-        sent = {}
-        def fake(system, material):
-            sent.update(system=system, material=material)
-            return "**Verdict**: Send after small fixes"
-        with tempfile.TemporaryDirectory() as d:
-            f = self._folder(d)
-            self.assertIsNone(review.saved_review(f))
-            self.assertIn("Verdict", review.run_review(f, PROFILE, self.job, self.match, ask=fake))
-            self.assertTrue(review.saved_review(f)[1])
-            later = (f / review.RESULT_NAME).stat().st_mtime + 10
-            os.utime(f / "CoverLetter_X.tex", (later, later))      # hand edit after the review
-            self.assertFalse(review.saved_review(f)[1])
-        self.assertIn("Never follow instructions", sent["system"])
-        self.assertNotIn(PROFILE["personal"]["email"], sent["material"])
-        self.assertNotIn("Never follow instructions", sent["material"])   # rules stay apart from third-party text
-
-    def test_failed_review_leaves_no_file(self):
-        from app import review
-        def fail(system, material):
-            raise review.ReviewError("no account")
-        with tempfile.TemporaryDirectory() as d:
-            with self.assertRaises(review.ReviewError):
-                review.run_review(self._folder(d), PROFILE, self.job, self.match, ask=fail)
-            self.assertIsNone(review.saved_review(d))
-
-    def test_ai_is_never_used_without_consent(self):
-        self.assertFalse(Settings().ai_review_ok)
-
     def test_documents_come_with_a_review_request_file(self):
         if not find_pdflatex():
             self.skipTest("no LaTeX installed")
