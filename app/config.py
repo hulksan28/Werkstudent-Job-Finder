@@ -7,6 +7,8 @@ import sys
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
+from . import jobtypes
+
 APP_NAME = "Werkstudent Finder"
 TASK_NAME = "WerkstudentFinder-Refresh"
 
@@ -28,6 +30,7 @@ def default_data_dir() -> Path:
 @dataclass
 class Settings:
     city: str = "Berlin"
+    job_type: str = "werkstudent"   # werkstudent | internship | fulltime | any  (see app/jobtypes.py)
     radius_km: int = 50
     # The job board treats extra words as a narrow title filter ('Werkstudent Data' finds ~3 jobs,
     # 'Werkstudent' finds ~66), so search broadly and let the match score do the filtering.
@@ -47,6 +50,14 @@ class Settings:
     web_pages: int = 2             # pages of 10 results per web query
     schedule_every_days: int = 2
     schedule_time: str = "09:00"
+
+    def apply_job_type(self, key: str) -> None:
+        """Switch to a preset: replaces the search queries and the title filter with that type's defaults."""
+        jt = jobtypes.get(key)
+        self.job_type = jt.key
+        self.queries = list(jt.queries)
+        self.web_queries = list(jt.web_queries)
+        self.title_filter = jt.title_filter
 
     @classmethod
     def load(cls, path: Path) -> "Settings":

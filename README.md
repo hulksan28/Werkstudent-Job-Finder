@@ -1,7 +1,8 @@
 # Werkstudent Finder
 
-A small Windows desktop app (Python + Tkinter, standard library only) for people looking for a **Werkstudent**
-(working-student) job in Germany. It:
+A small Windows desktop app (Python + Tkinter, standard library only) for finding jobs in Germany. It started as a
+**Werkstudent** (working-student) finder and still defaults to that, but you choose what you are looking for in
+*Settings → What are you looking for?*: working student, internship, full-time job or any kind of job. It:
 
 1. fetches current postings near a city from the Bundesagentur für Arbeit job search (and, if you opt in, public LinkedIn listings),
 2. scores each posting against **your own profile** (skills, title, role type, distance, German-language requirement),
@@ -32,6 +33,22 @@ It never submits an application. You always apply yourself, on the employer's pa
   run this on behalf of others, consider removing `search_linkedin` from `app/sources.py`.
 - **PDFs need LaTeX** (`pdflatex`, e.g. MiKTeX). Without it you get `.tex` files you can compile elsewhere (Overleaf).
 - Windows only for the scheduler and the "open file" buttons. The core (matching, tailoring) is plain Python.
+
+## What are you looking for?
+
+| Choice | Search | How the kind of position is rated |
+|---|---|---|
+| **Working student** (default) | Werkstudent / Working Student, title filter on | student titles score highest; posts that need a finished degree are capped |
+| **Internship** | Praktikum / Internship, job-board filter "Praktikum/Trainee" | internships score highest, working-student posts a bit lower |
+| **Full-time job** | Data Engineer / Data Scientist / Software Engineer (edit these!), job-board filter "Arbeit, Vollzeit" | a degree is *not* held against you; student/intern posts are rated down; "Senior/Lead/Principal…" titles are rated down for a junior profile |
+| **Any kind of job** | your own queries, no title filter | the kind of position does not change the score |
+
+Picking a type fills the search words with that type's defaults, which you can then edit; **for anything other than
+Werkstudent you should replace them with the job titles you actually want.** Changing the type re-scores your open
+jobs on the next run. In your `profile.json`, write `Seeking {target} in ...` in the summaries and the app turns
+`{target}` into "a Werkstudent role", "an internship", "a full-time role" or "a role". Add
+`availability.by_type` (see the example profile) so a full-time letter does not say "15 to 20 hours per week".
+The presets live in `app/jobtypes.py`; adding your own is a few lines.
 
 ## Quick start
 
@@ -78,6 +95,7 @@ its text, with an "English-language postings only" filter.
 ## Project layout
 
 ```
+app/jobtypes.py   job-type presets (queries, filters, role model, wording)
 app/matching.py   scoring, German-requirement detection
 app/sources.py    job sources (Arbeitsagentur; optional LinkedIn), language detection
 app/tailor.py     resume + cover letter generation from profile.json

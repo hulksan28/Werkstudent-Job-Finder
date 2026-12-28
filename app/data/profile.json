@@ -1,5 +1,5 @@
 {
-  "_comment": "EXAMPLE PROFILE with an invented person. Copy this file to your data folder as profile.json and replace EVERYTHING with your own, true information: the app only selects, reorders and quotes what is written here, so every claim in your resumes and letters comes from this file. Tags must be lowercase and match skill names or topic words.",
+  "_comment": "EXAMPLE PROFILE with an invented person. Copy this file to your data folder as profile.json and replace EVERYTHING with your own, true information: the app only selects, reorders and quotes what is written here, so every claim in your resumes and letters comes from this file. Tags must be lowercase and match skill names or topic words. The text '{target}' in summaries becomes 'a Werkstudent role', 'an internship', 'a full-time role' or 'a role' depending on the job type chosen in Settings; availability.by_type overrides the availability sentence per type.",
   "personal": {
     "name": "Alex Example",
     "email": "alex.example@example.com",
@@ -9,7 +9,12 @@
     "github": "github.com/alex-example"
   },
   "availability": {
-    "sentence": "I can work 15 to 20 hours per week for at least 12 months and am available to start immediately."
+    "sentence": "I can work 15 to 20 hours per week for at least 12 months and am available to start immediately.",
+    "by_type": {
+      "internship": "I am available for an internship of three to six months and can start immediately.",
+      "fulltime": "I am available full-time and can start immediately.",
+      "any": "I am available to start immediately."
+    }
   },
   "german": {
     "level": "A2",
@@ -47,9 +52,9 @@
   "summary": {
     "base": "M.Sc. Computer Science student at Example University with 2+ years of professional data engineering experience at Example Analytics",
     "clusters": {
-      "data": "Experienced in SQL and PostgreSQL, ETL pipelines on Azure Data Factory and Databricks, and automated data-quality checks, with hands-on machine learning in Python. Seeking a Werkstudent role in data science and data engineering.",
-      "ai": "Built a retrieval-augmented assistant for querying codebases, with evaluation workflows for answer quality. Seeking a Werkstudent role applying machine learning and generative AI.",
-      "software": "Strong in Python and SQL, with Git, Docker and CI experience from production data workflows. Seeking a Werkstudent role in software and data engineering."
+      "data": "Experienced in SQL and PostgreSQL, ETL pipelines on Azure Data Factory and Databricks, and automated data-quality checks, with hands-on machine learning in Python. Seeking {target} in data science and data engineering.",
+      "ai": "Built a retrieval-augmented assistant for querying codebases, with evaluation workflows for answer quality. Seeking {target} applying machine learning and generative AI.",
+      "software": "Strong in Python and SQL, with Git, Docker and CI experience from production data workflows. Seeking {target} in software and data engineering."
     },
     "taglines": {
       "data": "Data Science | Data Engineering | M.Sc. Computer Science",

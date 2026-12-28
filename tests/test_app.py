@@ -138,6 +138,76 @@ class Tailoring(unittest.TestCase):
                 self.assertEqual(pages, 1, f"{cluster} resume spilled to {pages} pages at full detail")
 
 
+class JobTypes(unittest.TestCase):
+    """The same posting is rated differently depending on what the user is looking for."""
+    FULLTIME = {"title": "Data Engineer (m/w/d)", "company": "Acme GmbH", "location": "Berlin", "distance_km": 5,
+                "description": "Python, SQL, PostgreSQL, ETL pipelines and Azure Data Factory. Abgeschlossenes Studium "
+                               "der Informatik. Englisch ausreichend. We use Docker and Git every day."}
+
+    def test_regular_job_is_not_penalised_for_needing_a_degree(self):
+        student = score_job(self.FULLTIME, VOCAB, "werkstudent").percent
+        regular = score_job(self.FULLTIME, VOCAB, "fulltime").percent
+        self.assertLessEqual(student, 30)         # for a student search it "needs a completed degree"
+        self.assertGreater(regular, student + 15)
+
+    def test_student_post_is_a_poor_fit_for_a_full_time_search(self):
+        job = dict(DATA_JOB)
+        self.assertLess(score_job(job, VOCAB, "fulltime").percent, score_job(job, VOCAB, "werkstudent").percent)
+        self.assertIn("student/intern", " ".join(score_job(job, VOCAB, "fulltime").notes))
+
+    def test_internship_search_rewards_internships(self):
+        job = dict(DATA_JOB, title="Praktikum Data Science (m/w/d)")
+        self.assertGreater(score_job(job, VOCAB, "internship").percent, score_job(job, VOCAB, "fulltime").percent)
+
+    def test_senior_title_is_rated_down_for_a_junior_profile(self):
+        senior = dict(self.FULLTIME, title="Senior Data Engineer (m/w/d)")
+        self.assertLess(score_job(senior, VOCAB, "fulltime").percent, score_job(self.FULLTIME, VOCAB, "fulltime").percent)
+
+    def test_unknown_type_falls_back_to_werkstudent(self):
+        self.assertEqual(score_job(DATA_JOB, VOCAB, "nonsense").percent, score_job(DATA_JOB, VOCAB, "werkstudent").percent)
+
+    def test_changing_the_type_forces_a_rescore(self):
+        from app.matching import profile_hash
+        self.assertNotEqual(profile_hash(PROFILE, "werkstudent"), profile_hash(PROFILE, "fulltime"))
+
+    def test_preset_fills_queries_and_filters(self):
+        from app.config import Settings
+        s = Settings(); s.apply_job_type("fulltime")
+        self.assertEqual((s.job_type, s.title_filter), ("fulltime", ""))
+        self.assertIn("Data Engineer", s.queries)
+        s.apply_job_type("werkstudent")
+        self.assertIn("werkstud", s.title_filter)
+
+    def test_job_board_filters_follow_the_type(self):
+        from app import jobtypes
+        self.assertEqual(jobtypes.get("internship").api_params, {"angebotsart": 34})
+        self.assertEqual(jobtypes.get("fulltime").api_params["arbeitszeit"], "vz")
+        self.assertEqual(jobtypes.get("werkstudent").api_params, {})
+
+    def test_wording_follows_the_type(self):
+        m = score_job(self.FULLTIME, VOCAB, "fulltime").to_dict()
+        resume_ft, resume_ws = tailor.build_resume(PROFILE, m, 0, "fulltime"), tailor.build_resume(PROFILE, m, 0, "werkstudent")
+        self.assertIn("Seeking a full-time role", resume_ft)
+        self.assertNotIn("Werkstudent", resume_ft)
+        self.assertIn("Seeking a Werkstudent role", resume_ws)
+        letter = tailor.build_letter(PROFILE, self.FULLTIME, m, "fulltime")
+        self.assertIn("available full-time", letter)
+        self.assertNotIn("15 to 20 hours", letter)
+        self.assertIn("15 to 20 hours", tailor.build_letter(PROFILE, self.FULLTIME, m, "werkstudent"))
+
+    def test_search_sends_the_board_filters(self):
+        from app.config import Settings
+        urls = []
+        orig = sources._get_json
+        sources._get_json = lambda url, *a, **k: urls.append(url) or {"stellenangebote": [], "maxErgebnisse": 0}
+        try:
+            s = Settings(); s.apply_job_type("internship"); s.pages_per_query = 1
+            sources.search_arbeitsagentur(s, lambda m: None)
+        finally:
+            sources._get_json = orig
+        self.assertTrue(urls and all("angebotsart=34" in u for u in urls))
+
+
 class Scheduler(unittest.TestCase):
     def test_script_has_two_day_interval_and_catch_up(self):
         s = scheduler.build_install_script(2, "09:30", Path("C:/data"))

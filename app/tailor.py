@@ -14,6 +14,7 @@ import unicodedata
 from datetime import date
 from pathlib import Path
 
+from . import jobtypes
 from .config import resource_dir
 from .latex import compile_tex
 
@@ -117,12 +118,17 @@ def _itemize(items: list[str]) -> str:
     return "\\begin{itemize}\n" + "".join(f"  \\item {tex(t)}\n" for t in items) + "\\end{itemize}\n"
 
 
-def build_resume(profile: dict, match: dict, level: int = 0) -> str:
+def _target(text: str, job_type: str) -> str:
+    """Profile text may say 'Seeking {target} in ...'; it becomes 'a Werkstudent role', 'an internship', ... ."""
+    return text.replace("{target}", jobtypes.get(job_type).target)
+
+
+def build_resume(profile: dict, match: dict, level: int = 0, job_type: str = jobtypes.DEFAULT) -> str:
     """level 0 = full; higher levels trim content so the resume still fits on one page."""
     cluster = match["cluster"]
     wanted = wanted_tags(match)
     summ = profile["summary"]
-    summary = f"{summ['base']}. {summ['clusters'][cluster]}"
+    summary = _target(f"{summ['base']}. {summ['clusters'][cluster]}", job_type)
 
     skills = "".join(f"\\textbf{{{tex(cat)}:}} {tex(', '.join(names))}\\\\\n" for cat, names in order_skills(profile, match, cap=(6, 6, 5, 5)[min(level, 3)]))
 
@@ -189,7 +195,7 @@ def _background(profile: dict) -> str:
     return f"I am studying for a {edu['degree']} at {edu['school']}."
 
 
-def build_letter(profile: dict, job: dict, match: dict) -> str:
+def build_letter(profile: dict, job: dict, match: dict, job_type: str = jobtypes.DEFAULT) -> str:
     p = profile["personal"]
     cluster = match["cluster"]
     title, company = job["title"], job["company"]
@@ -217,7 +223,8 @@ def build_letter(profile: dict, job: dict, match: dict) -> str:
 
     text = f"{job.get('title','')} {job.get('description','')}"
     wants_transcript = bool(re.search(r"notenübersicht|notenuebersicht|zeugnis|transcript|leistungsübersicht", text, re.I))
-    avail = tex(profile["availability"]["sentence"])
+    av = profile["availability"]  # optional per-type wording: {"by_type": {"fulltime": "..."}}
+    avail = tex(_target((av.get("by_type") or {}).get(job_type) or av["sentence"], job_type))
     enclosures = "CV" + (", course and grade overview" if wants_transcript else "")
 
     paras = [para1, para2] + ([para_gap] if para_gap else []) + ([para_ger] if para_ger else [])
@@ -225,7 +232,7 @@ def build_letter(profile: dict, job: dict, match: dict) -> str:
     paras.append(f"{avail} My {tex(enclosures)} {verb} enclosed. "
                  "I would be glad to discuss how I can contribute to your team.")
     location = tex(job.get("location") or "")
-    tagline = profile["summary"]["taglines"][cluster]
+    tagline = _target(profile["summary"]["taglines"][cluster], job_type)
     return (
         "\\documentclass[11pt]{article}\n\\input{layout}\n\\setlength{\\parskip}{7pt}\n\\begin{document}\n\n"
         + _header(profile, tagline)
@@ -247,7 +254,7 @@ def job_folder(applications: Path, job: dict, existing: str | None) -> Path:
 
 
 def write_documents(applications: Path, profile: dict, job: dict, match: dict, existing: str | None = None,
-                    log=print) -> dict:
+                    log=print, job_type: str = jobtypes.DEFAULT) -> dict:
     """Generate .tex and PDFs. Returns dict(dir, resume, letter, state) where state is pdf | tex-only | error."""
     folder = job_folder(applications, job, existing)
     shutil.copyfile(resource_dir() / "layout.tex", folder / "layout.tex")
@@ -261,7 +268,7 @@ def write_documents(applications: Path, profile: dict, job: dict, match: dict, e
 
     state, msgs = "pdf", []
     for level in range(4):  # shrink the resume until it fits on one page
-        resume_tex.write_text(build_resume(profile, match, level), encoding="utf-8")
+        resume_tex.write_text(build_resume(profile, match, level, job_type), encoding="utf-8")
         ok, pages, msg = compile_tex(resume_tex)
         if not ok:
             state = "tex-only" if "not found" in msg else "error"
@@ -273,7 +280,7 @@ def write_documents(applications: Path, profile: dict, job: dict, match: dict, e
     else:
         msgs.append("resume still longer than one page")
 
-    letter_tex.write_text(build_letter(profile, job, match), encoding="utf-8")
+    letter_tex.write_text(build_letter(profile, job, match, job_type), encoding="utf-8")
     ok, pages, msg = compile_tex(letter_tex)
     if not ok and state == "pdf":
         state = "tex-only" if "not found" in msg else "error"

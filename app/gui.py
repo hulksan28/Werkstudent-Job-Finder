@@ -10,7 +10,7 @@ import webbrowser
 from pathlib import Path
 from tkinter import messagebox, ttk
 
-from . import __version__, scheduler
+from . import __version__, jobtypes, scheduler
 from .config import APP_NAME, Paths, Settings
 from .db import DB, STATUS_LABEL, STATUSES
 from .latex import find_pdflatex
@@ -43,10 +43,19 @@ class SettingsDialog(tk.Toplevel):
         f.grid()
         self.vars = {k: tk.StringVar(value=str(getattr(s, k))) for k in
                      ("city", "radius_km", "top_n", "min_match", "schedule_every_days", "schedule_time")}
-        rows = [("City", "city"), ("Search radius (km)", "radius_km"), ("Tailor documents for the top N jobs", "top_n"),
+        self.type_labels = {jt.label: jt.key for jt in jobtypes.PRESETS.values()}
+        self.type_var = tk.StringVar(value=jobtypes.get(s.job_type).label)
+        ttk.Label(f, text="What are you looking for?").grid(row=0, column=0, sticky="w", pady=(0, 6))
+        chooser = ttk.Combobox(f, textvariable=self.type_var, values=list(self.type_labels), state="readonly", width=30)
+        chooser.grid(row=0, column=1, sticky="w", padx=8, pady=(0, 6))
+        chooser.bind("<<ComboboxSelected>>", self.on_type_change)
+        rows = [None, ("City", "city"), ("Search radius (km)", "radius_km"), ("Tailor documents for the top N jobs", "top_n"),
                 ("Minimum match % to tailor", "min_match"), ("Run every (days)", "schedule_every_days"),
                 ("Run at (HH:MM)", "schedule_time")]
-        for r, (label, key) in enumerate(rows):
+        for r, item in enumerate(rows):
+            if item is None:
+                continue
+            label, key = item
             ttk.Label(f, text=label).grid(row=r, column=0, sticky="w", pady=2)
             ttk.Entry(f, textvariable=self.vars[key], width=14).grid(row=r, column=1, sticky="w", padx=8)
         ttk.Label(f, text="Search queries (one per line)").grid(row=len(rows), column=0, sticky="nw", pady=(8, 2))
@@ -69,9 +78,20 @@ class SettingsDialog(tk.Toplevel):
         ttk.Button(btns, text="Remove schedule", command=self.remove_schedule).pack(side="left", padx=4)
         ttk.Button(btns, text="Cancel", command=self.destroy).pack(side="left", padx=4)
 
+    def on_type_change(self, _event=None) -> None:
+        """Picking a job type refills the search words with that type's defaults (still editable before saving)."""
+        jt = jobtypes.get(self.type_labels[self.type_var.get()])
+        self.queries.delete("1.0", "end")
+        self.queries.insert("1.0", "\n".join(jt.queries))
+        self.web_queries.delete("1.0", "end")
+        self.web_queries.insert("1.0", "\n".join(jt.web_queries))
+
     def save(self, schedule: bool = False) -> None:
         try:
             s = self.app.settings
+            new_type = self.type_labels[self.type_var.get()]
+            if new_type != s.job_type:
+                s.apply_job_type(new_type)   # also resets the title filter; the queries box below overrides the queries
             s.city = self.vars["city"].get().strip() or "Berlin"
             s.radius_km = int(self.vars["radius_km"].get())
             s.top_n = int(self.vars["top_n"].get())
@@ -328,8 +348,9 @@ class App(tk.Tk):
             profile = load_profile(self.paths)
             match = json.loads(row["match_json"])
             log(f"Re-tailoring {row['company']} - {row['title']}")
-            out = write_documents(self.paths.applications, profile, row, match, existing=row["docs_dir"], log=log)
-            self.db.save_docs(row["id"], out["dir"], out["resume"], out["letter"], out["state"], profile_hash(profile))
+            out = write_documents(self.paths.applications, profile, row, match, existing=row["docs_dir"], log=log,
+                                  job_type=self.settings.job_type)
+            self.db.save_docs(row["id"], out["dir"], out["resume"], out["letter"], out["state"], profile_hash(profile, self.settings.job_type))
             log("Documents updated.")
         except Exception as e:  # noqa: BLE001
             log(f"ERROR: {e}")

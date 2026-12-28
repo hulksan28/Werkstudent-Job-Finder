@@ -10,6 +10,8 @@ import json
 import re
 from dataclasses import dataclass, field
 
+from . import jobtypes
+
 # ---------------------------------------------------------------- weights
 W_SKILLS, W_TITLE, W_ROLE, W_DISTANCE, W_GERMAN = 0.35, 0.25, 0.15, 0.10, 0.15
 
@@ -17,16 +19,18 @@ _CORE_TITLE = re.compile(r"\bdata\b|daten|machine learning|\bml\b|\bki\b|\bai\b|
                          r"data science|\bllm|business intelligence|\bbi\b", re.I)
 _SOFT_TITLE = re.compile(r"software|entwickl|informatik|developer|engineer|devops|python|\bit\b|digital|automat", re.I)
 _STUDENT = re.compile(r"werkstud|working[\s-]?student|studentisch|student\*?in\b", re.I)
-_INTERN = re.compile(r"hilfskraft|praktik|trainee", re.I)
+_INTERN = re.compile(r"hilfskraft|praktik|trainee|internship|\bintern\b", re.I)
+_SENIOR = re.compile(r"\bsenior\b|\blead\b|principal|head of|leiter|\bstaff\b|architect", re.I)
 _DEGREE_REQUIRED = re.compile(r"abgeschlossene[sn]?\s+(?:hoch)?studium|abgeschlossene[sn]?\s+ausbildung|"
                               r"completed (?:university )?degree|master'?s degree required|berufserfahrung von", re.I)
 
 
-SCORING_VERSION = 2  # bump when scoring/detection rules change: forces a re-score (and re-tailor) of open jobs
+SCORING_VERSION = 3  # bump when scoring/detection rules change: forces a re-score (and re-tailor) of open jobs
 
 
-def profile_hash(profile: dict) -> str:
-    blob = json.dumps([SCORING_VERSION, profile], sort_keys=True, ensure_ascii=False)
+def profile_hash(profile: dict, job_type: str = jobtypes.DEFAULT) -> str:
+    """Changes with the profile, the scoring rules and the wanted job type, so any of them forces a re-score."""
+    blob = json.dumps([SCORING_VERSION, jobtypes.get(job_type).key, profile], sort_keys=True, ensure_ascii=False)
     return hashlib.sha1(blob.encode("utf-8")).hexdigest()[:12]
 
 
@@ -152,7 +156,38 @@ class MatchResult:
                 "notes": self.notes}
 
 
-def score_job(job: dict, vocab: Vocabulary) -> MatchResult:
+def _role_score(title: str, full: str, model: str, notes: list[str]) -> float:
+    """How well the *kind* of position fits what the user is looking for (0..1); depends on the job-type preset."""
+    if model == "student":
+        if _STUDENT.search(title):
+            return 1.0
+        if _INTERN.search(title):
+            return 0.5
+        if _DEGREE_REQUIRED.search(full) and not _STUDENT.search(full):
+            notes.append("Looks like it needs a completed degree, not a student.")
+            return 0.1
+        return 0.4
+    if model == "internship":
+        if _INTERN.search(title):
+            return 1.0
+        if _STUDENT.search(title):
+            return 0.6
+        if _DEGREE_REQUIRED.search(full) and not _STUDENT.search(full):
+            notes.append("Looks like it needs a completed degree, not an internship.")
+            return 0.1
+        return 0.4
+    if model == "regular":  # a proper job: student and intern posts are not what was asked for; senior posts are a stretch
+        if _STUDENT.search(title) or _INTERN.search(title):
+            notes.append("This is a student/intern position, but you are looking for a regular job.")
+            return 0.15
+        if _SENIOR.search(title):
+            notes.append("Senior-level title: probably asks for more experience than a junior profile has.")
+            return 0.5
+        return 0.9
+    return 0.7  # "any": the kind of position does not move the score
+
+
+def score_job(job: dict, vocab: Vocabulary, job_type: str = jobtypes.DEFAULT) -> MatchResult:
     title = job.get("title") or ""
     desc = job.get("description") or ""
     full = f"{title}\n{desc}"
@@ -176,16 +211,8 @@ def score_job(job: dict, vocab: Vocabulary) -> MatchResult:
     else:
         title_s = 0.15
 
-    # role type
-    if _STUDENT.search(title):
-        role = 1.0
-    elif _INTERN.search(title):
-        role = 0.5
-    elif _DEGREE_REQUIRED.search(full) and not _STUDENT.search(full):
-        role = 0.1
-        notes.append("Looks like it needs a completed degree, not a student.")
-    else:
-        role = 0.4
+    # role type (depends on the wanted job type)
+    role = _role_score(title, full, jobtypes.get(job_type).role_model, notes)
 
     # distance
     d = job.get("distance_km")

@@ -22,6 +22,8 @@ import urllib.parse
 import urllib.request
 from typing import Callable
 
+from . import jobtypes
+
 BASE = "https://rest.arbeitsagentur.de/jobboerse/jobsuche-service"
 API_KEY = "jobboerse-jobsuche"
 JOB_PAGE = "https://www.arbeitsagentur.de/jobsuche/jobdetail/"
@@ -80,7 +82,8 @@ def search_arbeitsagentur(settings, log: Log) -> list[dict]:
     for q in settings.queries:
         for page in range(1, settings.pages_per_query + 1):
             params = {"was": q, "wo": settings.city, "umkreis": settings.radius_km, "size": settings.page_size,
-                      "page": page, "veroeffentlichtseit": settings.max_age_days}
+                      "page": page, "veroeffentlichtseit": settings.max_age_days,
+                      **jobtypes.get(getattr(settings, "job_type", None)).api_params}
             url = f"{BASE}/pc/v6/jobs?{urllib.parse.urlencode(params)}"
             try:
                 data = _get_json(url)

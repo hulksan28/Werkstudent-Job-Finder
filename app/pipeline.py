@@ -62,7 +62,7 @@ def run_once(paths: Paths, log: Log, trigger: str = "manual", fetch=None) -> dic
     paths.ensure()
     settings = Settings.load(paths.settings)
     profile = load_profile(paths)
-    phash = profile_hash(profile)
+    phash = profile_hash(profile, settings.job_type)
     vocab = Vocabulary(profile)
     db = DB(paths.db)
     fetch = fetch or sources.fetch_jobs
@@ -78,7 +78,7 @@ def run_once(paths: Paths, log: Log, trigger: str = "manual", fetch=None) -> dic
             by_src = {}
             for j in jobs:
                 by_src[j["source"]] = by_src.get(j["source"], 0) + 1
-            log(f"Found {fetched} Werkstudent postings ({', '.join(f'{n} from {k}' for k, n in sorted(by_src.items())) or 'none'}).")
+            log(f"Found {fetched} postings ({', '.join(f'{n} from {k}' for k, n in sorted(by_src.items())) or 'none'}).")
             seen = []
             for j in jobs:
                 seen.append(j["id"])
@@ -106,7 +106,7 @@ def run_once(paths: Paths, log: Log, trigger: str = "manual", fetch=None) -> dic
 
             rescored = 0
             for row in db.needing_score(phash):
-                res = score_job(dict(row), vocab)
+                res = score_job(dict(row), vocab, settings.job_type)
                 db.save_score(row["id"], res.percent, res.to_dict(), phash)
                 rescored += 1
             log(f"Scored {rescored} jobs.")
@@ -117,7 +117,8 @@ def run_once(paths: Paths, log: Log, trigger: str = "manual", fetch=None) -> dic
                     continue  # the user edited these documents by hand: never overwrite them
                 match = json.loads(row["match_json"])
                 log(f"Tailoring documents: {job['match']}%  {job['company']} - {job['title']}")
-                out = write_documents(paths.applications, profile, job, match, existing=row["docs_dir"], log=log)
+                out = write_documents(paths.applications, profile, job, match, existing=row["docs_dir"], log=log,
+                                       job_type=settings.job_type)
                 db.save_docs(job["id"], out["dir"], out["resume"], out["letter"], out["state"], phash)
                 tailored += 1 if out["state"] == "pdf" else 0
             log(f"Done: {new_jobs} new, {tailored} document sets ready.")
