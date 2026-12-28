@@ -1,0 +1,23 @@
+% layout.tex -- static page layout shared by every generated resume and cover letter.
+% Copied next to each generated document so the folder is self-contained (also uploadable to Overleaf).
+\usepackage[a4paper,top=0.45in,bottom=0.45in,left=0.65in,right=0.65in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+
+\titleformat{\section}{\large\bfseries}{}{0pt}{}[\vspace{-5pt}\titlerule]
+\titlespacing*{\section}{0pt}{4pt}{2pt}
+
+\setlist[itemize]{leftmargin=1.1em,itemsep=0pt,topsep=1pt,parsep=0pt}
+
+% \entry{Title}{Right-top}{Subtitle (italic)}{Right-bottom (italic)}
+\newcommand{\entry}[4]{%
+  \textbf{#1}\hfill #2\\[-1pt]
+  \textit{#3}\hfill \textit{#4}\par\vspace{1pt}}

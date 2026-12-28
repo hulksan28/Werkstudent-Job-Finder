@@ -1,0 +1,19 @@
+# build output
+dist/
+build/
+*.spec
+__pycache__/
+*.pyc
+
+# your data: never commit these
+*.db
+*.db.bak*
+profile.json.bak*
+logs/
+Applications/
+settings.json
+run.lock
+.keep
+
+# but the bundled example profile and LaTeX layout ARE part of the project
+!app/data/profile.json

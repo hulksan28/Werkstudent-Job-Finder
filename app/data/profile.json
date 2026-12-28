@@ -1,0 +1,740 @@
+{
+  "_comment": "EXAMPLE PROFILE with an invented person. Copy this file to your data folder as profile.json and replace EVERYTHING with your own, true information: the app only selects, reorders and quotes what is written here, so every claim in your resumes and letters comes from this file. Tags must be lowercase and match skill names or topic words.",
+  "personal": {
+    "name": "Alex Example",
+    "email": "alex.example@example.com",
+    "phone": "+49 000 0000000",
+    "city": "Berlin, Germany",
+    "linkedin": "linkedin.com/in/alex-example",
+    "github": "github.com/alex-example"
+  },
+  "availability": {
+    "sentence": "I can work 15 to 20 hours per week for at least 12 months and am available to start immediately."
+  },
+  "german": {
+    "level": "A2",
+    "rank": 2,
+    "sentence": "My German is currently at A2 level, and I am comfortable working in English. I am currently attending a German course to improve it."
+  },
+  "education": [
+    {
+      "school": "Example University",
+      "place": "Berlin, Germany",
+      "degree": "Master of Science (M.Sc.), Computer Science",
+      "dates": "Oct 2026 -- Present"
+    },
+    {
+      "school": "Sample Institute of Technology",
+      "place": "Springfield, Country",
+      "degree": "Bachelor of Technology (B.Tech.), Computer Science and Engineering",
+      "dates": "2019 -- 2023"
+    }
+  ],
+  "languages": "English (C1), German (A2)",
+  "awards": [
+    "\\textbf{Example Hackathon} -- Winner (2024)"
+  ],
+  "publications": [
+    {
+      "title": "An Example Paper on Tabular Anomaly Detection",
+      "venue": "Example Conference 2024 (invented)",
+      "tags": [
+        "machine learning",
+        "data analysis"
+      ]
+    }
+  ],
+  "summary": {
+    "base": "M.Sc. Computer Science student at Example University with 2+ years of professional data engineering experience at Example Analytics",
+    "clusters": {
+      "data": "Experienced in SQL and PostgreSQL, ETL pipelines on Azure Data Factory and Databricks, and automated data-quality checks, with hands-on machine learning in Python. Seeking a Werkstudent role in data science and data engineering.",
+      "ai": "Built a retrieval-augmented assistant for querying codebases, with evaluation workflows for answer quality. Seeking a Werkstudent role applying machine learning and generative AI.",
+      "software": "Strong in Python and SQL, with Git, Docker and CI experience from production data workflows. Seeking a Werkstudent role in software and data engineering."
+    },
+    "taglines": {
+      "data": "Data Science | Data Engineering | M.Sc. Computer Science",
+      "ai": "Machine Learning | LLMs and Generative AI | M.Sc. Computer Science",
+      "software": "Software and Data Engineering | M.Sc. Computer Science"
+    }
+  },
+  "skills": [
+    {
+      "name": "Python",
+      "category": "Programming",
+      "weight": 3,
+      "aliases": [
+        "python"
+      ]
+    },
+    {
+      "name": "SQL",
+      "category": "Programming",
+      "weight": 3,
+      "aliases": [
+        "sql",
+        "datenbankabfragen"
+      ]
+    },
+    {
+      "name": "Java",
+      "category": "Programming",
+      "weight": 1,
+      "aliases": [
+        "java"
+      ]
+    },
+    {
+      "name": "C",
+      "category": "Programming",
+      "weight": 1,
+      "aliases": []
+    },
+    {
+      "name": "R",
+      "category": "Programming",
+      "weight": 1,
+      "aliases": []
+    },
+    {
+      "name": "PostgreSQL",
+      "category": "Data",
+      "weight": 2,
+      "aliases": [
+        "postgresql",
+        "postgres"
+      ]
+    },
+    {
+      "name": "MySQL",
+      "category": "Data",
+      "weight": 1,
+      "aliases": [
+        "mysql"
+      ]
+    },
+    {
+      "name": "ETL Pipelines",
+      "category": "Data",
+      "weight": 3,
+      "aliases": [
+        "etl",
+        "elt",
+        "data pipeline",
+        "data pipelines",
+        "datenpipeline",
+        "datenpipelines"
+      ]
+    },
+    {
+      "name": "Data Modeling",
+      "category": "Data",
+      "weight": 1,
+      "aliases": [
+        "data modeling",
+        "data modelling",
+        "datenmodellierung"
+      ]
+    },
+    {
+      "name": "Azure Databricks",
+      "category": "Data",
+      "weight": 3,
+      "aliases": [
+        "databricks",
+        "spark"
+      ]
+    },
+    {
+      "name": "Azure Data Factory",
+      "category": "Data",
+      "weight": 2,
+      "aliases": [
+        "data factory",
+        "adf"
+      ]
+    },
+    {
+      "name": "Azure Data Lake",
+      "category": "Data",
+      "weight": 1,
+      "aliases": [
+        "data lake",
+        "datalake"
+      ]
+    },
+    {
+      "name": "KQL (Azure Data Explorer)",
+      "category": "Data",
+      "weight": 1,
+      "aliases": [
+        "kql",
+        "kusto",
+        "data explorer"
+      ]
+    },
+    {
+      "name": "Data Analysis",
+      "category": "Data",
+      "weight": 3,
+      "aliases": [
+        "data analysis",
+        "data analytics",
+        "datenanalyse",
+        "analytics",
+        "datenauswertung"
+      ]
+    },
+    {
+      "name": "Data Quality",
+      "category": "Data",
+      "weight": 2,
+      "aliases": [
+        "data quality",
+        "datenqualität",
+        "datenqualitaet"
+      ]
+    },
+    {
+      "name": "Pandas",
+      "category": "Libraries",
+      "weight": 2,
+      "aliases": [
+        "pandas"
+      ]
+    },
+    {
+      "name": "Scikit-learn",
+      "category": "Libraries",
+      "weight": 2,
+      "aliases": [
+        "scikit-learn",
+        "scikit learn",
+        "sklearn"
+      ]
+    },
+    {
+      "name": "PyTorch",
+      "category": "Libraries",
+      "weight": 2,
+      "aliases": [
+        "pytorch"
+      ]
+    },
+    {
+      "name": "TensorFlow",
+      "category": "Libraries",
+      "weight": 2,
+      "aliases": [
+        "tensorflow",
+        "keras"
+      ]
+    },
+    {
+      "name": "YOLOv7",
+      "category": "Libraries",
+      "weight": 1,
+      "aliases": [
+        "yolo",
+        "yolov7",
+        "object detection",
+        "objekterkennung"
+      ]
+    },
+    {
+      "name": "Machine Learning",
+      "category": "ML and AI",
+      "weight": 3,
+      "aliases": [
+        "machine learning",
+        "maschinelles lernen",
+        "ml"
+      ]
+    },
+    {
+      "name": "Deep Learning",
+      "category": "ML and AI",
+      "weight": 2,
+      "aliases": [
+        "deep learning",
+        "neuronale netze",
+        "neural network",
+        "neural networks"
+      ]
+    },
+    {
+      "name": "Computer Vision",
+      "category": "ML and AI",
+      "weight": 2,
+      "aliases": [
+        "computer vision",
+        "bildverarbeitung",
+        "image processing"
+      ]
+    },
+    {
+      "name": "Feature Engineering",
+      "category": "ML and AI",
+      "weight": 1,
+      "aliases": [
+        "feature engineering"
+      ]
+    },
+    {
+      "name": "Model Evaluation",
+      "category": "ML and AI",
+      "weight": 1,
+      "aliases": [
+        "model evaluation",
+        "modellevaluation"
+      ]
+    },
+    {
+      "name": "LLMs",
+      "category": "ML and AI",
+      "weight": 3,
+      "aliases": [
+        "llm",
+        "llms",
+        "large language model",
+        "large language models",
+        "sprachmodell",
+        "sprachmodelle"
+      ]
+    },
+    {
+      "name": "RAG",
+      "category": "ML and AI",
+      "weight": 2,
+      "aliases": [
+        "rag",
+        "retrieval-augmented",
+        "retrieval augmented"
+      ]
+    },
+    {
+      "name": "Generative AI",
+      "category": "ML and AI",
+      "weight": 3,
+      "aliases": [
+        "generative ai",
+        "genai",
+        "gen ai",
+        "generative ki",
+        "gpt"
+      ]
+    },
+    {
+      "name": "AI",
+      "category": "ML and AI",
+      "weight": 2,
+      "aliases": [
+        "ai",
+        "ki",
+        "künstliche intelligenz",
+        "kuenstliche intelligenz",
+        "artificial intelligence",
+        "agentic",
+        "ai agents",
+        "ki-agenten",
+        "ki agenten"
+      ]
+    },
+    {
+      "name": "Azure Cloud",
+      "category": "Cloud and Tools",
+      "weight": 3,
+      "aliases": [
+        "azure",
+        "microsoft cloud"
+      ]
+    },
+    {
+      "name": "Azure DevOps",
+      "category": "Cloud and Tools",
+      "weight": 1,
+      "aliases": [
+        "azure devops"
+      ]
+    },
+    {
+      "name": "Docker",
+      "category": "Cloud and Tools",
+      "weight": 2,
+      "aliases": [
+        "docker",
+        "container",
+        "containers"
+      ]
+    },
+    {
+      "name": "Git",
+      "category": "Cloud and Tools",
+      "weight": 2,
+      "aliases": [
+        "git",
+        "github",
+        "versionskontrolle",
+        "version control"
+      ]
+    },
+    {
+      "name": "Microsoft Fabric",
+      "category": "Data",
+      "weight": 2,
+      "aliases": [
+        "microsoft fabric"
+      ]
+    }
+  ],
+  "experience": [
+    {
+      "company": "Example Analytics GmbH",
+      "place": "Hamburg, Germany",
+      "role": "Data Engineer (started as Working Student)",
+      "dates": "Jan 2024 -- Sep 2026",
+      "bullets": [
+        {
+          "text": "Built and maintained ETL pipelines on Azure Data Factory and PostgreSQL, with automated validation for data consistency.",
+          "tags": [
+            "etl pipelines",
+            "azure cloud",
+            "azure data factory",
+            "postgresql",
+            "data quality",
+            "data analysis"
+          ]
+        },
+        {
+          "text": "Developed transformation workflows in Azure Databricks (Python, SQL) for a customer reporting platform.",
+          "tags": [
+            "azure databricks",
+            "python",
+            "sql",
+            "etl pipelines",
+            "data analysis"
+          ]
+        },
+        {
+          "text": "Added logging and monitoring tables to track pipeline runs and failures.",
+          "tags": [
+            "postgresql",
+            "etl pipelines",
+            "data quality"
+          ]
+        },
+        {
+          "text": "Reduced the runtime of a nightly report by 30% by optimising SQL queries and indexes.",
+          "tags": [
+            "postgresql",
+            "sql",
+            "data analysis"
+          ]
+        },
+        {
+          "text": "Containerised internal tools with Docker and automated builds with Git-based CI.",
+          "tags": [
+            "docker",
+            "git",
+            "azure devops"
+          ]
+        }
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "name": "Fact Checker for Knowledge Graphs",
+      "right": "Example University, 2026",
+      "stack": "Python, scikit-learn, Random Forest, Gradient Boosting",
+      "link": "course project",
+      "tags": [
+        "machine learning",
+        "scikit-learn",
+        "python",
+        "feature engineering",
+        "model evaluation",
+        "data analysis"
+      ],
+      "bullets": [
+        {
+          "text": "Predicted a veracity score for graph facts from structural features only, with no external knowledge base.",
+          "tags": [
+            "machine learning",
+            "python",
+            "feature engineering"
+          ]
+        },
+        {
+          "text": "Engineered features and combined three tree-based models in a voting ensemble.",
+          "tags": [
+            "scikit-learn",
+            "feature engineering",
+            "model evaluation"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Codebase Q&A Assistant",
+      "right": "Example Hackathon, 2024",
+      "stack": "Python, LLMs, RAG",
+      "link": "github.com/alex-example/codebase-qa",
+      "tags": [
+        "llms",
+        "rag",
+        "generative ai",
+        "ai",
+        "python"
+      ],
+      "bullets": [
+        {
+          "text": "Developed a Python assistant for querying large codebases with LLM-based retrieval.",
+          "tags": [
+            "llms",
+            "rag",
+            "python",
+            "generative ai"
+          ]
+        },
+        {
+          "text": "Added automated function summaries and a small test set to evaluate answer quality.",
+          "tags": [
+            "llms",
+            "model evaluation",
+            "ai"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Defect Detection with YOLO",
+      "right": "Sample Institute of Technology, 2023",
+      "stack": "Python, PyTorch, YOLO",
+      "link": "bachelor thesis",
+      "tags": [
+        "deep learning",
+        "computer vision",
+        "yolov7",
+        "python",
+        "machine learning"
+      ],
+      "bullets": [
+        {
+          "text": "Trained and evaluated an object-detection model for surface defects on a public dataset.",
+          "tags": [
+            "deep learning",
+            "computer vision",
+            "yolov7",
+            "machine learning"
+          ]
+        }
+      ]
+    }
+  ],
+  "fit_sentences": [
+    {
+      "text": "At Example Analytics I built and maintained ETL pipelines across Azure Data Factory and PostgreSQL, with automated validation for data consistency.",
+      "tags": [
+        "etl pipelines",
+        "azure data factory",
+        "postgresql",
+        "data quality",
+        "azure cloud",
+        "data analysis"
+      ]
+    },
+    {
+      "text": "I developed transformation workflows in Azure Databricks using Python and SQL, and cut the runtime of a nightly report by 30% through query and index optimisation.",
+      "tags": [
+        "azure databricks",
+        "python",
+        "sql",
+        "postgresql"
+      ]
+    },
+    {
+      "text": "I added monitoring tables to track pipeline runs and failures.",
+      "tags": [
+        "etl pipelines",
+        "data quality",
+        "postgresql"
+      ]
+    },
+    {
+      "text": "I built a Python assistant for querying large codebases with LLM-based retrieval, together with a test set to evaluate the quality of its answers; it won a hackathon in 2024.",
+      "tags": [
+        "llms",
+        "rag",
+        "generative ai",
+        "ai",
+        "model evaluation"
+      ]
+    },
+    {
+      "text": "At Example University I built a knowledge-graph fact checker that predicts the veracity of statements from engineered structural features, using an ensemble of tree-based models.",
+      "tags": [
+        "machine learning",
+        "scikit-learn",
+        "feature engineering",
+        "python",
+        "model evaluation"
+      ]
+    },
+    {
+      "text": "I have trained and evaluated deep learning models for computer vision (YOLO).",
+      "tags": [
+        "deep learning",
+        "computer vision",
+        "yolov7",
+        "machine learning"
+      ]
+    },
+    {
+      "text": "For version control and delivery I work with Git, Docker and Azure DevOps.",
+      "tags": [
+        "git",
+        "docker",
+        "azure devops",
+        "python"
+      ]
+    },
+    {
+      "text": "I also learned Microsoft Fabric on the job, alongside my Azure Databricks and Azure Data Factory work.",
+      "tags": [
+        "microsoft fabric",
+        "azure databricks",
+        "azure data factory",
+        "azure cloud"
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "key": "plc",
+      "label": "PLC programming (IEC 61131-3)",
+      "aliases": [
+        "plc",
+        "sps",
+        "iec 61131",
+        "codesys",
+        "twincat",
+        "step 7",
+        "tia portal"
+      ],
+      "related": "My background is in statically typed languages such as Java and C, so I expect the language side to be learnable."
+    },
+    {
+      "key": "react",
+      "label": "React / frontend frameworks",
+      "aliases": [
+        "reactjs",
+        "react.js",
+        "react native",
+        "angular",
+        "vue.js",
+        "vuejs",
+        "typescript",
+        "javascript",
+        "redux"
+      ],
+      "related": "I would build this up alongside my Python and Git experience."
+    },
+    {
+      "key": "salesforce",
+      "label": "Salesforce",
+      "aliases": [
+        "salesforce"
+      ],
+      "related": "I would build this up alongside my experience integrating data from business systems."
+    },
+    {
+      "key": "powerbi",
+      "label": "Power BI / BI dashboards",
+      "aliases": [
+        "power bi",
+        "powerbi",
+        "tableau",
+        "qlik",
+        "looker"
+      ],
+      "related": "I would build this up on top of my SQL and data analysis experience."
+    },
+    {
+      "key": "sap",
+      "label": "SAP",
+      "aliases": [
+        "sap",
+        "abap",
+        "s/4hana"
+      ],
+      "related": "I would build this up alongside my database and data-integration background."
+    },
+    {
+      "key": "kubernetes",
+      "label": "Kubernetes",
+      "aliases": [
+        "kubernetes",
+        "k8s",
+        "helm"
+      ],
+      "related": "I already work with Docker and would extend that."
+    },
+    {
+      "key": "aws_gcp",
+      "label": "AWS / Google Cloud",
+      "aliases": [
+        "aws",
+        "amazon web services",
+        "gcp",
+        "google cloud",
+        "bigquery"
+      ],
+      "related": "My cloud experience is on Azure, and I expect the concepts to transfer."
+    },
+    {
+      "key": "dotnet",
+      "label": "C# / .NET",
+      "aliases": [
+        "c#",
+        ".net",
+        "dotnet",
+        "csharp"
+      ],
+      "related": "I have experience in Java and C and expect to pick this up quickly."
+    },
+    {
+      "key": "simulation",
+      "label": "MATLAB / Simulink",
+      "aliases": [
+        "matlab",
+        "simulink"
+      ],
+      "related": "I would build this up alongside my Python and data analysis background."
+    },
+    {
+      "key": "orchestration",
+      "label": "Airflow / dbt / Snowflake",
+      "aliases": [
+        "airflow",
+        "dbt",
+        "snowflake",
+        "kafka",
+        "dagster"
+      ],
+      "related": "I have built pipelines with Azure Data Factory and Databricks, and expect the concepts to transfer."
+    },
+    {
+      "key": "cpp",
+      "label": "C++ / systems languages",
+      "aliases": [
+        "c++",
+        "rust",
+        "golang"
+      ],
+      "related": "I have worked in C and Java and would extend that."
+    }
+  ],
+  "letter": {
+    "background": "I am an M.Sc. Computer Science student at Example University (since October 2026) after more than two years as a Data Engineer at Example Analytics."
+  }
+}

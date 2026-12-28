@@ -1,0 +1,3 @@
+# Runtime: Python standard library only (tkinter, sqlite3, urllib).
+# Build the .exe:
+pyinstaller>=6
