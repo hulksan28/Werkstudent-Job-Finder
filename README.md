@@ -71,11 +71,33 @@ Command line:
 | `python run.py --run-once` | one headless refresh (what the scheduler runs) |
 | `python run.py --install-schedule` / `--remove-schedule` | create / remove the Windows scheduled task |
 | `python run.py --data-dir D:\jobs` | keep all data somewhere else |
+| `python run.py --where`, `--list`, `--show ID` | see your data folder, the jobs, one job |
+| `python run.py --set-status ID applied --note "..."` | record progress |
+| `python run.py --compile ID` | rebuild a job's PDFs after you edit its `.tex` files |
 | `python -m unittest discover -s tests` | run the tests |
 
 Build a standalone `.exe`: `python -m pip install pyinstaller`, then `.\build.ps1` → `dist\WerkstudentFinder\`.
 
-## Optional AI review
+## Use it with Claude Code (recommended)
+
+The app works on its own, but the best results come from letting Claude run it. Open this folder in
+[Claude Code](https://code.claude.com/docs) (the Code tab of the Claude desktop app, or the terminal) and ask in plain
+words. It uses your normal Claude Code sign-in; no API key is needed.
+
+| Say | What Claude does |
+|---|---|
+| "Set up my profile from this CV" | writes `profile.json` from your CV and asks for what is missing |
+| "Refresh jobs" | fetches and scores postings, reads the best ones and tells you which are worth applying to |
+| "Tailor the documents for the SAP job" | rewrites the letter and resume for that posting, using only facts from your profile |
+| "Review my letter" | gives a verdict and the problems, quoting the exact words |
+| "I got an interview at ..." | updates the status |
+
+The instructions are in `CLAUDE.md` and `.claude/skills/`. Claude is told never to invent anything about you and never to
+submit an application by itself. Still read every document before you send it. Your data folder is outside this repo, so
+Claude Code may ask for permission to use it. Claude reads your profile, documents and the postings, so that content is
+processed by Anthropic under the terms of your Claude plan.
+
+## Optional AI review inside the app
 
 Matching and tailoring use **no AI**. Rules cannot judge a wrong greeting, a pointless gap paragraph or a claim that
 stretches your profile, so you can ask an AI for a second opinion on any job's documents. It checks for unsupported
@@ -131,6 +153,8 @@ app/latex.py      finds pdflatex and compiles
 app/pipeline.py   fetch → score → tailor, with a run lock
 app/scheduler.py  Windows Task Scheduler integration
 app/gui.py        Tkinter front end
+app/cli.py        text commands (used by Claude Code)
+CLAUDE.md, .claude/skills/   instructions for Claude Code
 app/data/         example profile.json, layout.tex
 tests/            unit tests (a fake job source; no network needed)
 ```

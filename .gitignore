@@ -17,3 +17,7 @@ run.lock
 
 # but the bundled example profile and LaTeX layout ARE part of the project
 !app/data/profile.json
+
+# personal Claude Code settings
+.claude/settings.local.json
+CLAUDE.local.md

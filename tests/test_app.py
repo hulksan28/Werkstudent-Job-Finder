@@ -292,6 +292,52 @@ class ReviewRequest(unittest.TestCase):
             self.assertTrue((Path(out["dir"]) / review.REQUEST_NAME).exists())
 
 
+class CommandLine(unittest.TestCase):
+    """The commands Claude Code uses."""
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+        self.addCleanup(self.tmp.cleanup)
+        self.paths = Paths(self.tmp.name)
+        job = dict(DATA_JOB, source="arbeitsagentur", ref="1", posted="2026-12-20")
+        pipeline.run_once(self.paths, lambda m: None, fetch=lambda s, log: [dict(job)])
+        self.id = job["id"]
+
+    def run_cli(self, *args):
+        import contextlib, io
+        from app.main import main
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            code = main(["--data-dir", self.tmp.name, *args])
+        return code, buf.getvalue()
+
+    def test_where_warns_about_the_example_profile(self):
+        self.assertIn("STILL THE INVENTED EXAMPLE", self.run_cli("--where")[1])
+
+    def test_list_show_and_status(self):
+        self.assertIn(self.id, self.run_cli("--list")[1])
+        self.assertIn("Wir suchen eine Studentin", self.run_cli("--show", self.id)[1])
+        self.assertEqual(self.run_cli("--set-status", self.id, "applied", "--note", "sent by mail")[0], 0)
+        self.assertIn("sent by mail", self.run_cli("--show", self.id)[1])
+        self.assertIn(self.id, self.run_cli("--list", "open")[1])
+
+    def test_mistakes_are_explained(self):
+        self.assertEqual(self.run_cli("--show", "nope")[0], 1)
+        code, text = self.run_cli("--set-status", self.id, "hired")
+        self.assertEqual(code, 1)
+        self.assertIn("interview", text)
+
+    def test_compile_rebuilds_and_protects_edited_documents(self):
+        if not find_pdflatex():
+            self.skipTest("no LaTeX installed")
+        folder = Path(DB(self.paths.db).get(self.id)["docs_dir"])
+        letter = next(folder.glob("CoverLetter_*.tex"))
+        letter.write_text(letter.read_text(encoding="utf-8").replace("Hiring Team", "Dr. Example"), encoding="utf-8")
+        letter.with_suffix(".pdf").unlink()
+        code, text = self.run_cli("--compile", self.id)
+        self.assertEqual((code, text.count("1 page(s)")), (0, 2), text)
+        self.assertTrue(letter.with_suffix(".pdf").exists() and (folder / ".keep").exists())
+
+
 class Scheduler(unittest.TestCase):
     def test_script_has_two_day_interval_and_catch_up(self):
         s = scheduler.build_install_script(2, "09:30", Path("C:/data"))
